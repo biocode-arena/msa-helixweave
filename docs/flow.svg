@@ -28,8 +28,8 @@
 <rect x="16" y="228" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
 <text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">Gap model · If library on</text>
 <text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Align sequence pairs</text>
-<text x="28" y="290.32" font-size="12" fill="#56657a">Library gate: n≤46, ≤650M total cells, ≤5M per pair, no insert flag.</text>
-<text x="28" y="305.32" font-size="12" fill="#56657a">Map affine overlaps.</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">Library gate: n≤46, ≤650M total cells, ≤5M per pair, no flagged</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">internal inserts. Map affine overlaps.</text>
 </g>
 <g data-stage="posterior">
 <rect x="16" y="341" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
@@ -71,8 +71,8 @@
 <rect x="16" y="906" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
 <text x="28" y="925.96" font-size="11" fill="#56657a" font-weight="600">Iterative refinement · If 2≤n≤80</text>
 <text x="28" y="948.04" font-size="14" fill="#202c3a" font-weight="600">Realign sequence partitions</text>
-<text x="28" y="968.32" font-size="12" fill="#56657a">Try clades and isolated singletons; accept within 1e-5 score tolerance</text>
-<text x="28" y="983.32" font-size="12" fill="#56657a">and width growth of max(8, 10 %).</text>
+<text x="28" y="968.32" font-size="12" fill="#56657a">Try clades and isolated singletons; allow 1e-5 score loss and growth</text>
+<text x="28" y="983.32" font-size="12" fill="#56657a">by max(8 columns, 10 % of start width).</text>
 </g>
 <g data-stage="alternative">
 <rect x="16" y="1019" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>

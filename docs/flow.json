@@ -101,7 +101,7 @@
     {
       "id": "pair_maps",
       "title": "Align sequence pairs",
-      "detail": "Library gate: n≤46, ≤650M total cells, ≤5M per pair, no insert flag. Map affine overlaps.",
+      "detail": "Library gate: n≤46, ≤650M total cells, ≤5M per pair, no flagged internal inserts. Map affine overlaps.",
       "methods": [
         "gap_model/gap_costs/affine_gap_penalty",
         "gap_model/gap_costs/terminal_gap_discount"
@@ -592,7 +592,7 @@
     {
       "id": "refine",
       "title": "Realign sequence partitions",
-      "detail": "Try clades and isolated singletons; accept within 1e-5 score tolerance and width growth of max(8, 10 %).",
+      "detail": "Try clades and isolated singletons; allow 1e-5 score loss and growth by max(8 columns, 10 % of start width).",
       "methods": [
         "iterative_refinement/sequence_set_realignment/bipartition_realignment"
       ],
