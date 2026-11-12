@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1538" viewBox="0 0 480 1538" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How HelixWeave works</title>
+<desc id="figure-description">HelixWeave, msa: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1537" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">HelixWeave</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">msa · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<path d="M240,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,317 V341" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,430 V454" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,543 V567" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,656 V680" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,769 V793" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,882 V906" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,995 V1019" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1108 V1132" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1221 V1245" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1334 V1358" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1426 V1450" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="sequences"/>
+<g data-stage="prepare">
+<rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Read and assess sequences</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">n: sequence count; small: 2–42 with library on. Long gaps: max length</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">&gt;median+150 and &gt;1.7×median.</text>
+</g>
+<g data-stage="pair_maps">
+<rect x="16" y="228" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">Gap model · If library on</text>
+<text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Align sequence pairs</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">Library gate: n≤46, ≤650M total cells, ≤5M per pair, no insert flag.</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">Map affine overlaps.</text>
+</g>
+<g data-stage="posterior">
+<rect x="16" y="341" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="360.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · If library on</text>
+<text x="28" y="383.04" font-size="14" fill="#202c3a" font-weight="600">Estimate match probabilities</text>
+<text x="28" y="403.32" font-size="12" fill="#56657a">Forward–backward scores over overlaps plus 6 residues; keep up to</text>
+<text x="28" y="418.32" font-size="12" fill="#56657a">8 matches per residue with p≥0.008.</text>
+</g>
+<g data-stage="library">
+<rect x="16" y="454" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="473.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · If library on</text>
+<text x="28" y="496.04" font-size="14" fill="#202c3a" font-weight="600">Extend residue matches</text>
+<text x="28" y="516.32" font-size="12" fill="#56657a">Combine direct maps and posteriors through third sequences; retain</text>
+<text x="28" y="531.32" font-size="12" fill="#56657a">up to 5 votes per residue at ≥0.08n.</text>
+</g>
+<g data-stage="distances">
+<rect x="16" y="567" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="586.96" font-size="11" fill="#56657a" font-weight="600">Pairwise distance · If n&gt;1</text>
+<text x="28" y="609.04" font-size="14" fill="#202c3a" font-weight="600">Measure guide distances</text>
+<text x="28" y="629.32" font-size="12" fill="#56657a">Use cosine distance on 8-group 3-mers; with a library, mix 64 %</text>
+<text x="28" y="644.32" font-size="12" fill="#56657a">overlap distance and 36 % cosine.</text>
+</g>
+<g data-stage="chain">
+<rect x="16" y="680" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="692" width="8" height="8" transform="rotate(45 32 696)" fill="#D55E00"/>
+<text x="40" y="699.96" font-size="11" fill="#56657a" font-weight="600">Guide tree · If n&gt;1 and not small</text>
+<text x="28" y="722.04" font-size="14" fill="#202c3a" font-weight="600">Chain profile merges</text>
+<text x="28" y="742.32" font-size="12" fill="#56657a">Choose a length-penalized central seed, then nearest additions; build</text>
+<text x="28" y="757.32" font-size="12" fill="#56657a">a neighbour-joining tree for refinement.</text>
+</g>
+<g data-stage="upgma">
+<rect x="16" y="793" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="812.96" font-size="11" fill="#56657a" font-weight="600">Guide tree · Gap model · If small</text>
+<text x="28" y="835.04" font-size="14" fill="#202c3a" font-weight="600">Merge along a UPGMA tree</text>
+<text x="28" y="855.32" font-size="12" fill="#56657a">Merge profiles along UPGMA using full-matrix overlap alignment,</text>
+<text x="28" y="870.32" font-size="12" fill="#56657a">occupancy-based affine gaps and free ends.</text>
+</g>
+<g data-stage="refine">
+<rect x="16" y="906" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="925.96" font-size="11" fill="#56657a" font-weight="600">Iterative refinement · If 2≤n≤80</text>
+<text x="28" y="948.04" font-size="14" fill="#202c3a" font-weight="600">Realign sequence partitions</text>
+<text x="28" y="968.32" font-size="12" fill="#56657a">Try clades and isolated singletons; accept within 1e-5 score tolerance</text>
+<text x="28" y="983.32" font-size="12" fill="#56657a">and width growth of max(8, 10 %).</text>
+</g>
+<g data-stage="alternative">
+<rect x="16" y="1019" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="1031" width="8" height="8" transform="rotate(45 32 1035)" fill="#D55E00"/>
+<text x="40" y="1038.96" font-size="11" fill="#56657a" font-weight="600">Guide tree · Residue scoring · If small</text>
+<text x="28" y="1061.04" font-size="14" fill="#202c3a" font-weight="600">Merge by neighbour joining</text>
+<text x="28" y="1081.32" font-size="12" fill="#56657a">Build and refine a second alignment using weighted sum-of-pairs</text>
+<text x="28" y="1096.32" font-size="12" fill="#56657a">profile scores and library bonuses.</text>
+</g>
+<g data-stage="consensus">
+<rect x="16" y="1132" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<rect x="28" y="1144" width="8" height="8" transform="rotate(45 32 1148)" fill="#D55E00"/>
+<text x="40" y="1151.96" font-size="11" fill="#56657a" font-weight="600">Assembly strategy · If small</text>
+<text x="28" y="1174.04" font-size="14" fill="#202c3a" font-weight="600">Reinforce shared matches</text>
+<text x="28" y="1194.32" font-size="12" fill="#56657a">Add 0.70 to library weights for residue pairs shared by both</text>
+<text x="28" y="1209.32" font-size="12" fill="#56657a">alignments; cap existing weights at 1.7.</text>
+</g>
+<g data-stage="rebuild">
+<rect x="16" y="1245" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1264.96" font-size="11" fill="#56657a" font-weight="600">Sequence weighting · If small</text>
+<text x="28" y="1287.04" font-size="14" fill="#202c3a" font-weight="600">Rebuild and refine profiles</text>
+<text x="28" y="1307.32" font-size="12" fill="#56657a">Reuse the second tree; recompute position-based row weights at each</text>
+<text x="28" y="1322.32" font-size="12" fill="#56657a">merge, then refine again.</text>
+</g>
+<g data-stage="output">
+<rect x="16" y="1358" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1379.04" font-size="14" fill="#202c3a" font-weight="600">Check and write alignment</text>
+<text x="28" y="1399.32" font-size="12" fill="#56657a">Check equal row lengths and unchanged ungapped sequences; write</text>
+<text x="28" y="1414.32" font-size="12" fill="#56657a">aligned FASTA in input order.</text>
+</g>
+<g data-input="sequences">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Proteins</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1450" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1470.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Alignment</text>
+<text x="240" y="1487.96" font-size="11" fill="#56657a" text-anchor="middle">aligned FASTA</text>
+</g>
+<rect x="16" y="1516" width="8" height="8" transform="rotate(45 20 1520)" fill="#D55E00"/>
+<text x="30" y="1523.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

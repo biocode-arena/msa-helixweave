@@ -1,0 +1,1026 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "HelixWeave",
+  "category": "msa",
+  "source": {
+    "files": [
+      "build.sh",
+      "proalign.cpp",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "sequences",
+      "label": "Proteins",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "alignment",
+      "label": "Alignment",
+      "format": "aligned FASTA"
+    }
+  ],
+  "stages": [
+    {
+      "id": "prepare",
+      "title": "Read and assess sequences",
+      "detail": "n: sequence count; small: 2–42 with library on. Long gaps: max length >median+150 and >1.7×median.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "sequences"
+      ],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            31,
+            31
+          ],
+          "snippet": "std::ifstream in(path);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            41,
+            41
+          ],
+          "snippet": "if (c == '-' || c == '.') continue;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            42,
+            42
+          ],
+          "snippet": "records.back().seq.push_back((char)std::toupper(c));"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            672,
+            672
+          ],
+          "snippet": "g_seq=read_fasta(argv[1]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            675,
+            675
+          ],
+          "snippet": "g_long_gaps=maxLength>medianLength+150&&maxLength*10>medianLength*17;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            676,
+            676
+          ],
+          "snippet": "g_internal_inserts=(g_long_gaps&&n>4)||detect_internal_inserts(medianLength);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            677,
+            677
+          ],
+          "snippet": "if(n==1){Profile p{{0},{g_seq[0].seq}};validate_and_write(p,argv[2]);return 0;}"
+        }
+      ]
+    },
+    {
+      "id": "pair_maps",
+      "title": "Align sequence pairs",
+      "detail": "Library gate: n≤46, ≤650M total cells, ≤5M per pair, no insert flag. Map affine overlaps.",
+      "methods": [
+        "gap_model/gap_costs/affine_gap_penalty",
+        "gap_model/gap_costs/terminal_gap_discount"
+      ],
+      "condition": "If library on",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            278,
+            278
+          ],
+          "snippet": "enabled=(n<=46 && cells<=650000000.0L && maxPairCells<=5000000.0L && !g_internal_inserts);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            288,
+            288
+          ],
+          "snippet": "auto p=align_pair(g_seq[i].seq,g_seq[j].seq);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            99,
+            99
+          ],
+          "snippet": "const int NEG=std::numeric_limits<int>::min()/8, GO=-85, GE=g_long_gaps?-2:-9;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            104,
+            104
+          ],
+          "snippet": "for (int j=1;j<=nb;++j) { py[j]=0; trace[j]=(uint8_t)((j==1?0:2)<<4); }"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            113,
+            113
+          ],
+          "snippet": "cm[j]=v+10*sub_score(a[i-1],b[j-1]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            122,
+            122
+          ],
+          "snippet": "if (cm[nb]>best) {best=cm[nb];endi=i;endj=nb;}"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            133,
+            133
+          ],
+          "snippet": "ab.to[i-1]=j-1; ba.to[j-1]=i-1; ++aligned;"
+        }
+      ]
+    },
+    {
+      "id": "posterior",
+      "title": "Estimate match probabilities",
+      "detail": "Forward–backward scores over overlaps plus 6 residues; keep up to 8 matches per residue with p≥0.008.",
+      "methods": [
+        "residue_scoring/probabilistic_scores/pairwise_posterior_probability"
+      ],
+      "condition": "If library on",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            289,
+            289
+          ],
+          "snippet": "compute_posterior(g_seq[i].seq,g_seq[j].seq,p.first,p.second);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            183,
+            183
+          ],
+          "snippet": "sa=std::max(0,sa-6); ea=std::min((int)fulla.size()-1,ea+6);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            184,
+            184
+          ],
+          "snippet": "sb=std::max(0,sb-6); eb=std::min((int)fullb.size()-1,eb+6);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            186,
+            186
+          ],
+          "snippet": "const float NEG=-1.0e30f,GO=3.7f,GE=g_long_gaps?0.08f:0.47f;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            195,
+            195
+          ],
+          "snippet": "fm[z]=emit+logadd3(fm[diag],fx[diag],fy[diag]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            196,
+            196
+          ],
+          "snippet": "fx[z]=logadd(fm[up]-GO,fx[up]-GE);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            199,
+            199
+          ],
+          "snippet": "float part=logadd3(fm[cells-1],fx[cells-1],fy[cells-1]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            215,
+            215
+          ],
+          "snippet": "bm[j]=logadd3(mm,mx,my);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            217,
+            217
+          ],
+          "snippet": "float lp=fm[(size_t)i*stride+j]+bm[j]-part;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            219,
+            221
+          ],
+          "snippet": "ab.posterior[pa].push_back({pb,p});"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            230,
+            232
+          ],
+          "snippet": "if(row.size()>8){"
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Extend residue matches",
+      "detail": "Combine direct maps and posteriors through third sequences; retain up to 5 votes per residue at ≥0.08n.",
+      "methods": [
+        "residue_scoring/consistency_scores/consistency_transformation"
+      ],
+      "condition": "If library on",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            317,
+            317
+          ],
+          "snippet": "add_vote(direct[i],0.5f);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            319,
+            319
+          ],
+          "snippet": "add_vote(e.pos,2.0f*e.probability);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            323,
+            323
+          ],
+          "snippet": "add_vote(maps[(size_t)k*n+t].to[p],0.25f);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            330,
+            330
+          ],
+          "snippet": "add_vote(second[v].pos,first[u].probability*second[v].probability);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            334,
+            334
+          ],
+          "snippet": "for (int q=0;q<std::min(5,(int)votes.size());++q) if (votes[q].second>=0.08f*n)"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            335,
+            335
+          ],
+          "snippet": "result.at[i].push_back({votes[q].first,votes[q].second/(float)n});"
+        }
+      ]
+    },
+    {
+      "id": "distances",
+      "title": "Measure guide distances",
+      "detail": "Use cosine distance on 8-group 3-mers; with a library, mix 64 % overlap distance and 36 % cosine.",
+      "methods": [
+        "pairwise_distance/alignment_based/pairwise_alignment_score"
+      ],
+      "condition": "If n>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            255,
+            255
+          ],
+          "snippet": "int k=(reduced(s[i])*8+reduced(s[i+1]))*8+reduced(s[i+2]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            258,
+            258
+          ],
+          "snippet": "for (float& x:v) x=std::sqrt(x);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            683,
+            683
+          ],
+          "snippet": "float dk=1.0f-(float)(dot/std::sqrt(std::max(1e-12,aa*bb))),d=dk;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            685,
+            685
+          ],
+          "snippet": "const auto&m=library.maps[(size_t)i*n+j];float ai=std::max(0.0f,(m.identity-0.045f)/0.955f),ap=std::max(0.0f,(m.positive"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            686,
+            686
+          ],
+          "snippet": "float sim=std::sqrt(std::min(1.0f,m.coverage))*(0.72f*ai+0.28f*ap);d=0.64f*(1.0f-sim)+0.36f*dk;"
+        }
+      ]
+    },
+    {
+      "id": "chain",
+      "title": "Chain profile merges",
+      "detail": "Choose a length-penalized central seed, then nearest additions; build a neighbour-joining tree for refinement.",
+      "methods": [
+        "guide_tree/topology_without_distances/chained_tree"
+      ],
+      "condition": "If n>1 and not small",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            691,
+            691
+          ],
+          "snippet": "if(n>42||!library.enabled){"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            692,
+            692
+          ],
+          "snippet": "auto treeLarge=build_tree_nj(dist);Profile result=progressive_ordered(dist,library);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            579,
+            579
+          ],
+          "snippet": "double value=central+0.35*lenPenalty;if(value<best){best=value;first=i;}"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            585,
+            585
+          ],
+          "snippet": "float near=1e30f;for(int j:chosen)near=std::min(near,dist[i][j]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            587,
+            587
+          ],
+          "snippet": "double value=near+0.30*lenPenalty;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            590,
+            590
+          ],
+          "snippet": "Profile leaf{{pick},{g_seq[pick].seq}};out=align_profiles(out,leaf,lib);"
+        }
+      ]
+    },
+    {
+      "id": "upgma",
+      "title": "Merge along a UPGMA tree",
+      "detail": "Merge profiles along UPGMA using full-matrix overlap alignment, occupancy-based affine gaps and free ends.",
+      "methods": [
+        "guide_tree/agglomerative_clustering/upgma",
+        "gap_model/gap_costs/affine_gap_penalty",
+        "gap_model/gap_costs/position_specific_gap_penalty",
+        "alignment_algorithm/dynamic_programming/global_dp",
+        "assembly_strategy/guide_tree_guided/progressive_profile_merging"
+      ],
+      "condition": "If small",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            696,
+            696
+          ],
+          "snippet": "auto tree=build_tree(dist);Profile result=progressive((int)tree.size()-1,tree,library);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            534,
+            534
+          ],
+          "snippet": "double d=0; for (int i:ax) for (int j:ay) d+=leafdist[i][j];"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            535,
+            535
+          ],
+          "snippet": "d/=ax.size()*ay.size();"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            569,
+            569
+          ],
+          "snippet": "Profile a=progressive(tree[node].left,tree,lib), b=progressive(tree[node].right,tree,lib);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            570,
+            570
+          ],
+          "snippet": "return align_profiles(a,b,lib);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            425,
+            425
+          ],
+          "snippet": "float openOcc=5.7f+2.3f*close,openFloor=0.15f+1.85f*close;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            426,
+            426
+          ],
+          "snippet": "float extOcc=0.48f+0.12f*close,extFloor=0.03f+0.07f*close;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            461,
+            461
+          ],
+          "snippet": "float gox=-openOcc*ca[i-1].occupied-openFloor;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            462,
+            462
+          ],
+          "snippet": "float gex=-extOcc*ca[i-1].occupied-extFloor;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            463,
+            463
+          ],
+          "snippet": "float lgox=g_long_gaps?-15.0f*ca[i-1].occupied-3.0f:NEG;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            464,
+            464
+          ],
+          "snippet": "float lgex=-0.035f*ca[i-1].occupied-0.005f;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            456,
+            456
+          ],
+          "snippet": "for (int j=1;j<=nb;++j) { py[j]=0; trace[j]=(uint8_t)(j==1?0:(1<<4)); }"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            471,
+            471
+          ],
+          "snippet": "cm[j]=v+score[(size_t)(i-1)*nb+j-1];"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            490,
+            490
+          ],
+          "snippet": "if (cm[nb]>best) {best=cm[nb];endi=i;endj=nb;}"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            497,
+            497
+          ],
+          "snippet": "for (int i=na;i>endi;--i) ops.push_back('A');"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            498,
+            498
+          ],
+          "snippet": "for (int j=nb;j>endj;--j) ops.push_back('B');"
+        }
+      ]
+    },
+    {
+      "id": "refine",
+      "title": "Realign sequence partitions",
+      "detail": "Try clades and isolated singletons; accept within 1e-5 score tolerance and width growth of max(8, 10 %).",
+      "methods": [
+        "iterative_refinement/sequence_set_realignment/bipartition_realignment"
+      ],
+      "condition": "If 2≤n≤80",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            693,
+            693
+          ],
+          "snippet": "result=refine(std::move(result),treeLarge,dist,library);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            697,
+            697
+          ],
+          "snippet": "result=refine(std::move(result),tree,dist,library);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            632,
+            632
+          ],
+          "snippet": "if(k>0&&k<n)candidates.push_back({tree[z].leaves,(float)std::min(k,n-k)});"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            636,
+            636
+          ],
+          "snippet": "int orphanCount=std::min(n,n>42?14:4);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            637,
+            637
+          ],
+          "snippet": "candidates.push_back({{isolated[q].second},(float)(n+orphanCount-q)});"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            639,
+            639
+          ],
+          "snippet": "int limit=n>80?0:(n<=16?10:(n<=42?7:3));"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            640,
+            640
+          ],
+          "snippet": "if(!lib.enabled&&g_long_gaps)limit=std::min(limit,2);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            643,
+            643
+          ],
+          "snippet": "size_t maxWidth=cur.width()+std::max<size_t>(8,cur.width()/10);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            646,
+            646
+          ],
+          "snippet": "Profile a=extract_profile(cur,mark,true),b=extract_profile(cur,mark,false);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            648,
+            648
+          ],
+          "snippet": "Profile trial=align_profiles(a,b,lib);double now=objective(trial,lib);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            649,
+            649
+          ],
+          "snippet": "if(trial.width()<=maxWidth && now+1e-5>=old){cur=std::move(trial);old=now;}"
+        }
+      ]
+    },
+    {
+      "id": "alternative",
+      "title": "Merge by neighbour joining",
+      "detail": "Build and refine a second alignment using weighted sum-of-pairs profile scores and library bonuses.",
+      "methods": [
+        "guide_tree/agglomerative_clustering/neighbour_joining",
+        "residue_scoring/profile_scores/sum_of_pairs_profile",
+        "residue_scoring/consistency_scores/consistency_transformation"
+      ],
+      "condition": "If small",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            698,
+            698
+          ],
+          "snippet": "auto tree2=build_tree_nj(dist);Profile alternative=progressive((int)tree2.size()-1,tree2,library);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            699,
+            699
+          ],
+          "snippet": "alternative=refine(std::move(alternative),tree2,dist,library);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            557,
+            557
+          ],
+          "snippet": "double q=(m-2)*d[active[x]][active[y]]-r[x]-r[y];"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            561,
+            561
+          ],
+          "snippet": "for(int x:active)if(x!=li&&x!=ri)d[zi][x]=d[x][zi]=0.5f*(d[li][x]+d[ri][x]-d[li][ri]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            432,
+            432
+          ],
+          "snippet": "s+=ca[i].f[x]*cb[j].f[y]*(B62[x][y]<0?B62[x][y]*(0.55f+0.45f*close):B62[x][y]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            439,
+            439
+          ],
+          "snippet": "float pairScale=7.0f*wa[ra]*wb[rb];"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            446,
+            446
+          ],
+          "snippet": "if (j>=0) score[(size_t)i*nb+j]+=pairScale*e.weight;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            614,
+            614
+          ],
+          "snippet": "total+=sub_score(a[c],b[c]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            617,
+            617
+          ],
+          "snippet": "for (const auto& e:es) if (e.pos==pb) total+=7.0*e.weight;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            621,
+            621
+          ],
+          "snippet": "int ns=ra?1:2; total+=(state==ns?-0.48:-5.85); state=ns;"
+        }
+      ]
+    },
+    {
+      "id": "consensus",
+      "title": "Reinforce shared matches",
+      "detail": "Add 0.70 to library weights for residue pairs shared by both alignments; cap existing weights at 1.7.",
+      "methods": [
+        "assembly_strategy/alignment_combination/alignment_consensus"
+      ],
+      "condition": "If small",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            702,
+            702
+          ],
+          "snippet": "augment_consensus(library,result,alternative);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            364,
+            364
+          ],
+          "snippet": "auto ma=profile_pair_maps(a),mb=profile_pair_maps(b);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            368,
+            368
+          ],
+          "snippet": "int p=ma[(size_t)s*n+t][i];if(p<0||p!=mb[(size_t)s*n+t][i])continue;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            369,
+            369
+          ],
+          "snippet": "e.weight=std::min(1.7f,e.weight+0.70f);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            370,
+            370
+          ],
+          "snippet": "if(!found)lp[i].push_back({p,0.70f});"
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "title": "Rebuild and refine profiles",
+      "detail": "Reuse the second tree; recompute position-based row weights at each merge, then refine again.",
+      "methods": [
+        "sequence_weighting/alignment_derived_weights/position_based_weights"
+      ],
+      "condition": "If small",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            703,
+            703
+          ],
+          "snippet": "consensus=progressive((int)tree2.size()-1,tree2,library);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            704,
+            704
+          ],
+          "snippet": "consensus=refine(std::move(consensus),tree2,dist,library);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            417,
+            417
+          ],
+          "snippet": "auto wa=profile_weights(a),wb=profile_weights(b);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            382,
+            382
+          ],
+          "snippet": "if(a>=0)w[r]+=1.0f/(kinds*count[a]);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            385,
+            385
+          ],
+          "snippet": "if(sum<=0)std::fill(w.begin(),w.end(),1.0f/std::max<size_t>(1,w.size()));"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            386,
+            386
+          ],
+          "snippet": "else for(float&x:w)x/=sum;"
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "title": "Check and write alignment",
+      "detail": "Check equal row lengths and unchanged ungapped sequences; write aligned FASTA in input order.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            654,
+            654
+          ],
+          "snippet": "int n=(int)g_seq.size(); if((int)p.rows.size()!=n)throw std::runtime_error(\"internal sequence-count error\");"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            655,
+            655
+          ],
+          "snippet": "vector<const string*> row(n,nullptr);for(size_t r=0;r<p.rows.size();++r)row[p.members[r]]=&p.rows[r];"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            656,
+            656
+          ],
+          "snippet": "size_t width=p.width(); std::ofstream out(path);if(!out)throw std::runtime_error(\"cannot open output: \"+path);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            658,
+            658
+          ],
+          "snippet": "if(!row[i]||row[i]->size()!=width)throw std::runtime_error(\"internal ragged alignment\");"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            659,
+            659
+          ],
+          "snippet": "string ungapped;for(char c:*row[i])if(c!='-')ungapped.push_back(c);"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            660,
+            660
+          ],
+          "snippet": "if(ungapped!=g_seq[i].seq)throw std::runtime_error(\"internal residue-integrity error\");"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            661,
+            661
+          ],
+          "snippet": "out<<'>'<<g_seq[i].name<<'\\n'<<*row[i]<<'\\n';"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            694,
+            694
+          ],
+          "snippet": "validate_and_write(result,argv[2]);return 0;"
+        },
+        {
+          "file": "proalign.cpp",
+          "lines": [
+            707,
+            707
+          ],
+          "snippet": "validate_and_write(result,argv[2]);return 0;"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "prepare"
+    ],
+    [
+      "pair_maps"
+    ],
+    [
+      "posterior"
+    ],
+    [
+      "library"
+    ],
+    [
+      "distances"
+    ],
+    [
+      "chain"
+    ],
+    [
+      "upgma"
+    ],
+    [
+      "refine"
+    ],
+    [
+      "alternative"
+    ],
+    [
+      "consensus"
+    ],
+    [
+      "rebuild"
+    ],
+    [
+      "output"
+    ]
+  ],
+  "loops": [],
+  "bypass": []
+}

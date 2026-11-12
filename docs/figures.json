@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Read and assess sequences",
+    "Align sequence pairs",
+    "Estimate match probabilities",
+    "Extend residue matches",
+    "Measure guide distances",
+    "Chain profile merges",
+    "Merge along a UPGMA tree",
+    "Realign sequence partitions",
+    "Merge by neighbour joining",
+    "Reinforce shared matches",
+    "Rebuild and refine profiles",
+    "Check and write alignment"
+  ],
+  "tool": "HelixWeave",
+  "category": "msa",
+  "ontology_task": "msa",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 33,
+  "tool_method_count": 15,
+  "ontology_outside_count": 3,
+  "ontology_alt": "HelixWeave ranks 17 of 26 in msa (Combined 38.0, SOTA baseline 51.4). It uses 15 ontology methods; 3 are outside the reference library (3 published in field)."
+}
